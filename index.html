@@ -43,12 +43,13 @@
     .hero { display:grid; grid-template-columns:1fr; gap:44px; align-items:stretch; padding:clamp(40px,6vw,68px) 0; }
     .hero-copy { display:flex; flex-direction:column; justify-content:center; min-width:0; }
     .current { display:flex; align-items:center; flex-wrap:wrap; gap:8px 12px; margin:0 0 24px; color:var(--fg2); font-size:14px; }
-    .live { width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 0 var(--accent);animation:pulse-dot 3.2s ease-out infinite; }
+    .live { position:relative;display:inline-block;flex:none;width:7px;height:7px;border-radius:50%;background:var(--accent); }
+    .live::after { content:"";position:absolute;inset:0;border:1px solid var(--accent);border-radius:50%;opacity:0; }
     .title-row { display:flex; align-items:center; justify-content:space-between; gap:28px; }
     h1 { margin:0; font-size:clamp(60px,7vw,92px); line-height:.92; letter-spacing:-.045em; font-weight:300; }
     h1 b { font-weight:600; }
     .hero-brand { display:flex; align-items:center; justify-content:flex-end; flex:none; }
-    .hero-brand svg { width:clamp(230px,21vw,290px); height:auto; }
+    .hero-brand svg { width:clamp(320px,29vw,380px); height:auto; }
     .slogan { margin:18px 0 0; color:var(--fg2); font-size:clamp(24px,2.8vw,31px); line-height:1.18; }
     .slogan b { color:var(--accent); }
     .intro { max-width:31em; margin:24px 0 0; color:var(--fg2); font-size:18px; }
@@ -63,8 +64,8 @@
     .dimension-x::before,.dimension-x::after { content:"";position:absolute;top:-5px;width:1px;height:10px;background:var(--fg3); }
     .dimension-x::before { left:0; }.dimension-x::after { right:0; }
     .dimension-x span { position:absolute; left:50%; top:-10px; transform:translateX(-50%); padding:0 8px; background:var(--bg); color:var(--fg3); font-size:11px; }
-    .ring { opacity:0; transform-box:fill-box; transform-origin:50% 50%; animation:ring 3.2s ease-out infinite; }
-    .logo-pulse { transform-box:fill-box; transform-origin:50% 50%; animation:logo-pulse 3.2s ease-out infinite; }
+    .hm { max-width:none;overflow:visible; }
+    .hm .ring { opacity:0;transform-box:fill-box;transform-origin:50%; }
     .brand svg, .hero-brand svg, .footer-brand svg { overflow:visible; }
     .modules { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:24px; }
     .module { position:relative; border:1px solid var(--line); background:var(--bg); }
@@ -85,21 +86,23 @@
     .footer-nav { display:flex;flex-wrap:wrap;gap:6px 20px;color:var(--fg2);font-size:13px; }
     .legal { display:flex;justify-content:space-between;align-items:flex-end;gap:24px;padding:22px 0 28px;color:var(--fg2);font-size:13px; }
     .legal div { max-width:46em; }.legal p{margin:0;}.legal div p+p{margin-top:8px;}
-    @keyframes ring{0%{opacity:.6;transform:scale(.8)}100%{opacity:0;transform:scale(2.8)}}
-    @keyframes pulse-dot { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 65%, transparent); } 70%,100% { box-shadow: 0 0 0 8px transparent; } }
-    @keyframes logo-pulse { 0%,100% { opacity:1; } 28% { opacity:.38; } 42% { opacity:1; } }
-    @keyframes logo-line-draw { from { stroke-dashoffset:48; } to { stroke-dashoffset:0; } }
-    @keyframes logo-branch-draw { from { stroke-dashoffset:90; } to { stroke-dashoffset:0; } }
-    @keyframes logo-node-pop { from { opacity:0; transform:scale(.25); } to { opacity:1; transform:scale(1); } }
-    .brand svg line:first-of-type, .hero-brand svg line:first-of-type, .footer-brand svg line:first-of-type {
-      stroke-dasharray:48; stroke-dashoffset:48; animation:logo-line-draw .65s cubic-bezier(.6,0,.2,1) .1s both;
+    @media(prefers-reduced-motion:no-preference) {
+      .hm .rail,.hm .branch { stroke-dasharray:1; }
+      .hm .rail { animation:.6s cubic-bezier(.6,0,.2,1) .15s both hm-draw; }
+      .hm .n1,.hm .n2,.hm .n3 { transform-box:fill-box;transform-origin:50%; }
+      .hm .n1 { animation:.25s ease-out .1s both hm-pop; }
+      .hm .n2 { animation:.25s ease-out .7s both hm-pop; }
+      .hm .ghost { animation:.5s ease-out .9s both hm-wipe; }
+      .hm .gnode { animation:.8s linear 1.35s both hm-blink; }
+      .hm .branch { animation:.8s cubic-bezier(.6,0,.2,1) 1.6s both hm-draw; }
+      .hm .n3 { animation:.35s cubic-bezier(.3,1.6,.5,1) 2.35s both hm-pop; }
+      .hm .ring,.hero .current > .live::after { animation:3.2s cubic-bezier(.2,.6,.3,1) 2.9s infinite hm-ring; }
     }
-    .brand svg path, .hero-brand svg path, .footer-brand svg path {
-      stroke-dasharray:90; stroke-dashoffset:90; animation:logo-branch-draw .8s cubic-bezier(.6,0,.2,1) .9s both;
-    }
-    .brand svg circle:not(.ring):not(.logo-pulse), .hero-brand svg circle:not(.ring):not(.logo-pulse), .footer-brand svg circle:not(.ring):not(.logo-pulse) {
-      transform-box:fill-box; transform-origin:center; animation:logo-node-pop .25s ease-out .35s both;
-    }
+    @keyframes hm-draw { 0% { stroke-dashoffset:1px; } to { stroke-dashoffset:0; } }
+    @keyframes hm-pop { 0% { transform:scale(0); } to { transform:none; } }
+    @keyframes hm-wipe { 0% { clip-path:inset(0 100% 0 0); } to { clip-path:inset(0); } }
+    @keyframes hm-blink { 0% { opacity:0; } 20% { opacity:1; } 40% { opacity:.25; } 60% { opacity:1; } 80% { opacity:.25; } to { opacity:1; } }
+    @keyframes hm-ring { 0% { opacity:.6;transform:scale(1); } to { opacity:0;transform:scale(2.8); } }
     @media(max-width:980px){nav{order:3;width:100%;overflow-x:auto}.topbar{flex-wrap:wrap;padding-block:14px}.theme{margin-left:auto}.hero{grid-template-columns:1fr}.modules{grid-template-columns:1fr}.footer-top,.legal{flex-direction:column;align-items:flex-start}.footer-top{padding:26px 0}.legal{padding:22px 0}}
     @media(max-width:640px){.title-row{align-items:center;gap:10px}h1{font-size:clamp(40px,11vw,52px)}.hero-brand svg{width:clamp(72px,23vw,100px)}.theme button{padding-inline:7px}.dimension-x{display:none}}
     @media(prefers-reduced-motion:reduce){.fc *{animation:none!important;transition:none!important}}
@@ -108,7 +111,7 @@
 <body>
   <div class="fc" id="freecore" data-effective="dark">
     <header><div class="shell topbar">
-      <a class="brand" href="https://freecore.org/" aria-label="FreeCORE home"><svg viewBox="8 26 100 62" width="32" height="20" aria-hidden="true"><line x1="8" y1="36" x2="56" y2="36" stroke="var(--rail)" stroke-width="6"/><circle cx="16" cy="36" r="6.5" fill="var(--rail)"/><circle cx="56" cy="36" r="6.5" fill="var(--rail)"/><line x1="64" y1="36" x2="90" y2="36" stroke="var(--ghost)" stroke-width="6" stroke-dasharray="4 7"/><circle cx="98" cy="36" r="6" fill="none" stroke="var(--ghost)" stroke-width="3.5"/><path d="M56 36v40h30" fill="none" stroke="var(--branch)" stroke-width="6"/><circle class="ring" cx="94" cy="76" r="8.5" fill="none" stroke="var(--branch)" stroke-width="1"/><circle class="logo-pulse" cx="94" cy="76" r="8.5" fill="var(--branch)"/></svg><span>Free<b>CORE</b></span></a>
+      <a class="brand" href="https://freecore.org/" aria-label="FreeCORE home"><svg class="hm" viewBox="8 26 100 62" width="32" height="20" aria-hidden="true"><line class="rail" pathLength="1" x1="8" y1="36" x2="56" y2="36" stroke="var(--rail)" stroke-width="6"/><circle class="n1" cx="16" cy="36" r="6.5" fill="var(--rail)"/><circle class="n2" cx="56" cy="36" r="6.5" fill="var(--rail)"/><line class="ghost" x1="64" y1="36" x2="90" y2="36" stroke="var(--ghost)" stroke-width="6" stroke-dasharray="4 7"/><circle class="gnode" cx="98" cy="36" r="6" fill="none" stroke="var(--ghost)" stroke-width="3.5"/><path class="branch" pathLength="1" d="M56,36 L56,76 L86,76" fill="none" stroke="var(--branch)" stroke-width="6"/><circle class="ring" cx="94" cy="76" r="8.5" fill="none" stroke="var(--branch)" stroke-width="1"/><circle class="n3" cx="94" cy="76" r="8.5" fill="var(--branch)"/></svg><span>Free<b>CORE</b></span></a>
       <nav class="mono" aria-label="Main"><a href="https://freecore.org/install">Install</a><a href="https://freecore.org/changelog">Releases</a><a href="https://freecore.org/demo">Demo</a><a href="https://freecore.org/project">Project</a><a href="https://docs.freecore.org/">Docs</a><a href="https://community.freecore.org/">Community</a></nav>
       <div class="theme" role="group" aria-label="Color theme"><button type="button" data-mode="auto" aria-pressed="true">SYS</button><button type="button" data-mode="light" aria-pressed="false">LIGHT</button><button type="button" data-mode="dark" aria-pressed="false">DARK</button></div>
     </div></header>
@@ -119,14 +122,13 @@
           <div class="title-row">
             <h1>Free<b>CORE</b></h1>
             <div class="hero-brand" aria-hidden="true">
-              <svg viewBox="8 26 100 62" aria-hidden="true"><line x1="8" y1="36" x2="56" y2="36" stroke="var(--rail)" stroke-width="6"/><circle cx="16" cy="36" r="6.5" fill="var(--rail)"/><circle cx="56" cy="36" r="6.5" fill="var(--rail)"/><line x1="64" y1="36" x2="90" y2="36" stroke="var(--ghost)" stroke-width="6" stroke-dasharray="4 7"/><circle cx="98" cy="36" r="6" fill="none" stroke="var(--ghost)" stroke-width="3.5"/><path d="M56 36v40h30" fill="none" stroke="var(--branch)" stroke-width="6"/><circle class="ring" cx="94" cy="76" r="8.5" fill="none" stroke="var(--branch)" stroke-width="1"/><circle class="logo-pulse" cx="94" cy="76" r="8.5" fill="var(--branch)"/></svg>
+              <svg class="hm" viewBox="8 26 100 62" width="300" height="186" aria-hidden="true"><line class="rail" pathLength="1" x1="8" y1="36" x2="56" y2="36" stroke="var(--rail)" stroke-width="6"/><circle class="n1" cx="16" cy="36" r="6.5" fill="var(--rail)"/><circle class="n2" cx="56" cy="36" r="6.5" fill="var(--rail)"/><line class="ghost" x1="64" y1="36" x2="90" y2="36" stroke="var(--ghost)" stroke-width="6" stroke-dasharray="4 7"/><circle class="gnode" cx="98" cy="36" r="6" fill="none" stroke="var(--ghost)" stroke-width="3.5"/><path class="branch" pathLength="1" d="M56,36 L56,76 L86,76" fill="none" stroke="var(--branch)" stroke-width="6"/><circle class="ring" cx="94" cy="76" r="8.5" fill="none" stroke="var(--branch)" stroke-width="1"/><circle class="n3" cx="94" cy="76" r="8.5" fill="var(--branch)"/></svg>
             </div>
           </div>
           <p class="slogan">TrueNAS® CORE — <b>continued.</b></p>
           <p class="intro">An independently maintained operating system for NAS appliances, on FreeBSD® 15 with OpenZFS.</p>
           <div class="actions"><a class="button primary" href="https://freecore.org/install#steps">Upgrade in place <span aria-hidden="true">→</span></a><a class="button" href="https://freecore.org/install#fresh">Fresh install <span aria-hidden="true">→</span></a><a href="https://freecore.org/demo">Demo →</a></div>
         </div>
-        <div class="frame"><div class="mark-wrap"><svg class="mark" viewBox="8 26 100 62" aria-hidden="true"><line x1="8" y1="36" x2="56" y2="36" stroke="var(--rail)" stroke-width="6"/><circle cx="16" cy="36" r="6.5" fill="var(--rail)"/><circle cx="56" cy="36" r="6.5" fill="var(--rail)"/><line x1="64" y1="36" x2="90" y2="36" stroke="var(--ghost)" stroke-width="6" stroke-dasharray="4 7"/><circle cx="98" cy="36" r="6" fill="none" stroke="var(--ghost)" stroke-width="3.5"/><path d="M56 36v40h30" fill="none" stroke="var(--branch)" stroke-width="6"/><circle class="ring" cx="94" cy="76" r="8.5" fill="none" stroke="var(--branch)" stroke-width="1"/><circle class="logo-pulse" cx="94" cy="76" r="8.5" fill="var(--branch)"/></svg><div class="frame-wordmark">Free<b>CORE</b></div></div></div>
       </section>
       <section class="modules">
         <section class="module"><h2>Upgrade in place</h2><div class="module-body"><button class="command mono" type="button" data-copy><code>fetch https://freecore.org/freecore-enroll.sh &amp;&amp; sh freecore-enroll.sh</code><span class="copy" data-copy-label>copy</span></button><p class="mono" style="margin:14px 0 0;font-size:12px;color:var(--fg2)"><span data-copies>1,722</span> copies</p><p style="margin:12px 0 0;color:var(--fg2)">Reversible with <code class="mono" style="color:var(--fg1)">--revert</code>.</p></div></section>
@@ -135,7 +137,7 @@
       </section>
     </main>
     <footer><div class="shell">
-      <div class="footer-top"><div class="footer-brand"><a class="brand" href="https://freecore.org/" style="font-size:19px"><svg viewBox="8 26 100 62" width="30" height="19" aria-hidden="true"><line x1="8" y1="36" x2="56" y2="36" stroke="var(--rail)" stroke-width="6"/><circle cx="16" cy="36" r="6.5" fill="var(--rail)"/><circle cx="56" cy="36" r="6.5" fill="var(--rail)"/><line x1="64" y1="36" x2="90" y2="36" stroke="var(--ghost)" stroke-width="6" stroke-dasharray="4 7"/><circle cx="98" cy="36" r="6" fill="none" stroke="var(--ghost)" stroke-width="3.5"/><path d="M56 36v40h30" fill="none" stroke="var(--branch)" stroke-width="6"/><circle class="ring" cx="94" cy="76" r="8.5" fill="none" stroke="var(--branch)" stroke-width="1"/><circle class="logo-pulse" cx="94" cy="76" r="8.5" fill="var(--branch)"/></svg><span>Free<b>CORE</b></span></a><span class="mono" style="font-size:12px;color:var(--fg2)">FreeBSD® 15 · OpenZFS</span></div><nav class="footer-nav mono" aria-label="Footer"><a href="https://freecore.org/demo">Demo</a><a href="https://status.freecore.org/">Status</a><a href="https://codeberg.org/freecore/freecore/src/branch/main/CONTRIBUTING.md">Contributing</a><a href="https://codeberg.org/freecore/freecore/src/branch/main/SECURITY.md">Security</a><a href="https://codeberg.org/freecore/freecore/src/branch/main/TRADEMARKS.md">Trademarks</a><a href="https://freecore.org/changelog.xml">RSS</a></nav></div>
+      <div class="footer-top"><div class="footer-brand"><a class="brand" href="https://freecore.org/" style="font-size:19px"><svg viewBox="8 26 100 62" width="30" height="19" aria-hidden="true"><line x1="8" y1="36" x2="56" y2="36" stroke="var(--rail)" stroke-width="6"/><circle cx="16" cy="36" r="6.5" fill="var(--rail)"/><circle cx="56" cy="36" r="6.5" fill="var(--rail)"/><line x1="64" y1="36" x2="90" y2="36" stroke="var(--ghost)" stroke-width="6" stroke-dasharray="4 7"/><circle cx="98" cy="36" r="6" fill="none" stroke="var(--ghost)" stroke-width="3.5"/><path d="M56 36v40h30" fill="none" stroke="var(--branch)" stroke-width="6"/><circle cx="94" cy="76" r="8.5" fill="var(--branch)"/></svg><span>Free<b>CORE</b></span></a><span class="mono" style="font-size:12px;color:var(--fg2)">FreeBSD® 15 · OpenZFS</span></div><nav class="footer-nav mono" aria-label="Footer"><a href="https://freecore.org/demo">Demo</a><a href="https://status.freecore.org/">Status</a><a href="https://codeberg.org/freecore/freecore/src/branch/main/CONTRIBUTING.md">Contributing</a><a href="https://codeberg.org/freecore/freecore/src/branch/main/SECURITY.md">Security</a><a href="https://codeberg.org/freecore/freecore/src/branch/main/TRADEMARKS.md">Trademarks</a><a href="https://freecore.org/changelog.xml">RSS</a></nav></div>
       <div class="legal"><div><p>FreeCORE is an independent fork of TrueNAS® CORE 13.3, rebased on FreeBSD 15 after upstream development of CORE ended.</p><p>FreeCORE is an independent project, not affiliated with, sponsored by, or endorsed by iXsystems, Inc. or The FreeBSD Foundation. TrueNAS® is a registered trademark of iXsystems, Inc. FreeBSD® is a registered trademark of The FreeBSD Foundation.</p></div><p>© 2026 The FreeCORE Project Team. <a href="https://freecore.org/project">Project</a></p></div>
     </div></footer>
   </div>
