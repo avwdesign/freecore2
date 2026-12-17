@@ -47,10 +47,8 @@
     .title-row { display:flex; align-items:center; justify-content:space-between; gap:28px; }
     h1 { margin:0; font-size:clamp(60px,7vw,92px); line-height:.92; letter-spacing:-.045em; font-weight:300; }
     h1 b { font-weight:600; }
-    .hero-brand { display:flex; align-items:center; gap:10px; flex:none; }
-    .hero-brand svg { width:150px; height:auto; }
-    .hero-brand span { white-space:nowrap; font-size:24px; line-height:1; font-weight:300; letter-spacing:-.04em; }
-    .hero-brand b { font-weight:600; }
+    .hero-brand { display:flex; align-items:center; justify-content:flex-end; flex:none; }
+    .hero-brand svg { width:clamp(190px,20vw,260px); height:auto; }
     .slogan { margin:18px 0 0; color:var(--fg2); font-size:clamp(24px,2.8vw,31px); line-height:1.18; }
     .slogan b { color:var(--accent); }
     .intro { max-width:31em; margin:24px 0 0; color:var(--fg2); font-size:18px; }
@@ -89,8 +87,20 @@
     @keyframes ring{0%{opacity:.6;transform:scale(.8)}100%{opacity:0;transform:scale(2.8)}}
     @keyframes pulse-dot { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 65%, transparent); } 70%,100% { box-shadow: 0 0 0 8px transparent; } }
     @keyframes logo-pulse { 0%,100% { opacity:1; } 28% { opacity:.38; } 42% { opacity:1; } }
+    @keyframes logo-line-draw { from { stroke-dashoffset:48; } to { stroke-dashoffset:0; } }
+    @keyframes logo-branch-draw { from { stroke-dashoffset:90; } to { stroke-dashoffset:0; } }
+    @keyframes logo-node-pop { from { opacity:0; transform:scale(.25); } to { opacity:1; transform:scale(1); } }
+    .brand svg line, .hero-brand svg line, .footer-brand svg line {
+      stroke-dasharray:48; stroke-dashoffset:48; animation:logo-line-draw .65s cubic-bezier(.6,0,.2,1) .1s both;
+    }
+    .brand svg path, .hero-brand svg path, .footer-brand svg path {
+      stroke-dasharray:90; stroke-dashoffset:90; animation:logo-branch-draw .8s cubic-bezier(.6,0,.2,1) .9s both;
+    }
+    .brand svg circle:not(.ring):not(.logo-pulse), .hero-brand svg circle:not(.ring):not(.logo-pulse), .footer-brand svg circle:not(.ring):not(.logo-pulse) {
+      transform-box:fill-box; transform-origin:center; animation:logo-node-pop .25s ease-out .35s both;
+    }
     @media(max-width:980px){nav{order:3;width:100%;overflow-x:auto}.topbar{flex-wrap:wrap;padding-block:14px}.theme{margin-left:auto}.hero{grid-template-columns:1fr}.modules{grid-template-columns:1fr}.footer-top,.legal{flex-direction:column;align-items:flex-start}.footer-top{padding:26px 0}.legal{padding:22px 0}}
-    @media(max-width:640px){.title-row{align-items:flex-start}.hero-brand{margin-top:8px}.hero-brand svg{width:110px}.hero-brand span{display:none}h1{font-size:58px}.theme button{padding-inline:7px}.dimension-x{display:none}}
+    @media(max-width:640px){.title-row{align-items:center;gap:12px}h1{font-size:clamp(44px,12vw,58px)}.hero-brand svg{width:clamp(72px,23vw,110px)}.theme button{padding-inline:7px}.dimension-x{display:none}}
     @media(prefers-reduced-motion:reduce){.fc *{animation:none!important;transition:none!important}}
   </style>
 </head>
@@ -107,9 +117,8 @@
           <p class="current"><span class="live" aria-hidden="true"></span><b style="color:var(--fg1)">Current</b><a class="mono" href="https://freecore.org/changelog#h-15-2">15.2-RELEASE · 13 December 2026 →</a></p>
           <div class="title-row">
             <h1>Free<b>CORE</b></h1>
-            <div class="hero-brand" aria-label="FreeCORE">
+            <div class="hero-brand" aria-hidden="true">
               <svg viewBox="8 26 100 62" aria-hidden="true"><line x1="8" y1="36" x2="56" y2="36" stroke="var(--rail)" stroke-width="6"/><circle cx="16" cy="36" r="6.5" fill="var(--rail)"/><circle cx="56" cy="36" r="6.5" fill="var(--rail)"/><line x1="64" y1="36" x2="90" y2="36" stroke="var(--ghost)" stroke-width="6" stroke-dasharray="4 7"/><circle cx="98" cy="36" r="6" fill="none" stroke="var(--ghost)" stroke-width="3.5"/><path d="M56 36v40h30" fill="none" stroke="var(--branch)" stroke-width="6"/><circle class="ring" cx="94" cy="76" r="8.5" fill="none" stroke="var(--branch)" stroke-width="1"/><circle class="logo-pulse" cx="94" cy="76" r="8.5" fill="var(--branch)"/></svg>
-              <span>Free<b>CORE</b></span>
             </div>
           </div>
           <p class="slogan">TrueNAS® CORE — <b>continued.</b></p>
