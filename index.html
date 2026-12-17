@@ -49,7 +49,8 @@
     h1 { margin:0; font-size:clamp(60px,7vw,92px); line-height:.92; letter-spacing:-.045em; font-weight:300; }
     h1 b { font-weight:600; }
     .hero-brand { position:relative; isolation:isolate; display:flex; align-items:center; justify-content:flex-end; flex:none; }
-    .hero-brand::before { content:""; position:absolute; z-index:0; inset:-8%; pointer-events:none; opacity:.18; background-image:radial-gradient(circle,var(--ghost) .9px,transparent 1.3px); background-size:22px 22px; -webkit-mask-image:radial-gradient(ellipse at center,#000 18%,transparent 76%); mask-image:radial-gradient(ellipse at center,#000 18%,transparent 76%); }
+    .dot-field { position:absolute; inset:0; z-index:0; overflow:hidden; pointer-events:none; }
+    .dot-field canvas { display:block; width:100%; height:100%; }
     .hero-brand svg { position:relative; z-index:1; width:clamp(320px,29vw,380px); height:auto; }
     .slogan { margin:18px 0 0; color:var(--fg2); font-size:clamp(24px,2.8vw,31px); line-height:1.18; }
     .slogan b { color:var(--accent); }
@@ -98,14 +99,12 @@
       .hm .branch { animation:.8s cubic-bezier(.6,0,.2,1) 1.6s both hm-draw; }
       .hm .n3 { animation:.35s cubic-bezier(.3,1.6,.5,1) 2.35s both hm-pop; }
       .hm .ring,.hero .current > .live::after,.timeline .current > .dot.live::after { animation:3.2s cubic-bezier(.2,.6,.3,1) 2.9s infinite hm-ring; }
-      .hero-brand::before { animation:dot-field-drift 22s linear infinite; }
     }
     @keyframes hm-draw { 0% { stroke-dashoffset:1px; } to { stroke-dashoffset:0; } }
     @keyframes hm-pop { 0% { transform:scale(0); } to { transform:none; } }
     @keyframes hm-wipe { 0% { clip-path:inset(0 100% 0 0); } to { clip-path:inset(0); } }
     @keyframes hm-blink { 0% { opacity:0; } 20% { opacity:1; } 40% { opacity:.25; } 60% { opacity:1; } 80% { opacity:.25; } to { opacity:1; } }
     @keyframes hm-ring { 0% { opacity:.6;transform:scale(1); } to { opacity:0;transform:scale(2.8); } }
-    @keyframes dot-field-drift { to { background-position:22px 22px; } }
     @media(max-width:980px){nav{order:3;width:100%;overflow-x:auto}.topbar{flex-wrap:wrap;padding-block:14px}.theme{margin-left:auto}.hero{grid-template-columns:1fr}.modules{grid-template-columns:1fr}.footer-top,.legal{flex-direction:column;align-items:flex-start}.footer-top{padding:26px 0}.legal{padding:22px 0}}
     @media(max-width:640px){.title-row{align-items:center;gap:10px}h1{font-size:clamp(40px,11vw,52px)}.hero-brand svg{width:clamp(72px,23vw,100px)}.theme button{padding-inline:7px}.dimension-x{display:none}}
     @media(prefers-reduced-motion:reduce){.fc *{animation:none!important;transition:none!important}}
@@ -125,6 +124,7 @@
           <div class="title-row">
             <h1>Free<b>CORE</b></h1>
             <div class="hero-brand" aria-hidden="true">
+              <div class="dot-field"><canvas></canvas></div>
               <svg class="hm" viewBox="8 26 100 62" width="300" height="186" aria-hidden="true"><line class="rail" pathLength="1" x1="8" y1="36" x2="56" y2="36" stroke="var(--rail)" stroke-width="6"/><circle class="n1" cx="16" cy="36" r="6.5" fill="var(--rail)"/><circle class="n2" cx="56" cy="36" r="6.5" fill="var(--rail)"/><line class="ghost" x1="64" y1="36" x2="90" y2="36" stroke="var(--ghost)" stroke-width="6" stroke-dasharray="4 7"/><circle class="gnode" cx="98" cy="36" r="6" fill="none" stroke="var(--ghost)" stroke-width="3.5"/><path class="branch" pathLength="1" d="M56,36 L56,76 L86,76" fill="none" stroke="var(--branch)" stroke-width="6"/><circle class="ring" cx="94" cy="76" r="8.5" fill="none" stroke="var(--branch)" stroke-width="1"/><circle class="n3" cx="94" cy="76" r="8.5" fill="var(--branch)"/></svg>
             </div>
           </div>
@@ -158,6 +158,59 @@
       buttons.forEach(button=>button.addEventListener('click',()=>{const mode=button.dataset.mode;localStorage.setItem('freecore-blueprint-theme',mode);apply(mode)}));
       media.addEventListener?.('change',()=>{if((localStorage.getItem('freecore-blueprint-theme')||'auto')==='auto')apply('auto')});
       apply(saved);
+      const canvas=document.querySelector('.dot-field canvas');
+      const context=canvas.getContext('2d');
+      const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+      let width=0,height=0,startedAt=performance.now(),frameId=0,lastDraw=0;
+      function draw(now){
+        if(!width||!height)return;
+        const elapsed=now-startedAt;
+        const progress=reducedMotion.matches?-1:(elapsed%22000)/22000;
+        const style=getComputedStyle(root);
+        const ink=style.getPropertyValue('--ghost').trim();
+        const accent=style.getPropertyValue('--accent').trim();
+        const spacing=width<420?22:26;
+        context.clearRect(0,0,width,height);
+        for(let y=spacing/2,row=0;y<height;y+=spacing,row++){
+          for(let x=spacing/2,column=0;x<width;x+=spacing,column++){
+            const diagonal=(x/width+y/height)/2;
+            const stream=progress<0?0:Math.max(0,1-Math.abs(diagonal-progress)/.14);
+            const shimmerA=.5+.5*Math.sin(x*.0062+y*.0085-elapsed*.0002);
+            const shimmerB=.5+.5*Math.sin(x*.0031-y*.0047+elapsed*.0001);
+            const shimmer=Math.pow(shimmerA*.65+shimmerB*.35,3)*.22;
+            const strength=Math.max(stream*.78,reducedMotion.matches?0:shimmer);
+            context.globalAlpha=.05+strength*.2;
+            context.fillStyle=strength>.5&&(column*7+row*11)%11===0?accent:ink;
+            context.beginPath();
+            context.arc(x,y,.65+strength*.55,0,Math.PI*2);
+            context.fill();
+          }
+        }
+        context.globalAlpha=1;
+      }
+      function animate(now){
+        if(now-lastDraw>=33){draw(now);lastDraw=now}
+        if(!reducedMotion.matches)frameId=requestAnimationFrame(animate);
+      }
+      function startAnimation(){
+        cancelAnimationFrame(frameId);
+        startedAt=performance.now();lastDraw=0;
+        if(reducedMotion.matches)draw(startedAt);
+        else frameId=requestAnimationFrame(animate);
+      }
+      function resizeCanvas(){
+        const bounds=canvas.getBoundingClientRect();
+        const scale=Math.min(window.devicePixelRatio||1,2);
+        width=bounds.width;height=bounds.height;
+        canvas.width=Math.round(width*scale);canvas.height=Math.round(height*scale);
+        context.setTransform(scale,0,0,scale,0,0);
+        draw(performance.now());
+      }
+      new ResizeObserver(resizeCanvas).observe(canvas.parentElement);
+      window.addEventListener('resize',resizeCanvas,{passive:true});
+      reducedMotion.addEventListener('change',startAnimation);
+      new MutationObserver(()=>draw(performance.now())).observe(root,{attributes:true,attributeFilter:['data-effective']});
+      resizeCanvas();startAnimation();
       let copies=1722,timeout;
       document.querySelector('[data-copy]').addEventListener('click',async event=>{
         await navigator.clipboard?.writeText('fetch https://freecore.org/freecore-enroll.sh && sh freecore-enroll.sh').catch(()=>{});
