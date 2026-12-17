@@ -165,7 +165,6 @@
       function draw(now){
         if(!width||!height)return;
         const elapsed=now-startedAt;
-        const progress=reducedMotion.matches?-1:(elapsed%22000)/22000;
         const style=getComputedStyle(root);
         const ink=style.getPropertyValue('--ghost').trim();
         const accent=style.getPropertyValue('--accent').trim();
@@ -173,16 +172,13 @@
         context.clearRect(0,0,width,height);
         for(let y=spacing/2,row=0;y<height;y+=spacing,row++){
           for(let x=spacing/2,column=0;x<width;x+=spacing,column++){
-            const diagonal=(x/width+y/height)/2;
-            const stream=progress<0?0:Math.max(0,1-Math.abs(diagonal-progress)/.14);
             const shimmerA=.5+.5*Math.sin(x*.0062+y*.0085-elapsed*.0002);
             const shimmerB=.5+.5*Math.sin(x*.0031-y*.0047+elapsed*.0001);
-            const shimmer=Math.pow(shimmerA*.65+shimmerB*.35,3)*.22;
-            const strength=Math.max(stream*.78,reducedMotion.matches?0:shimmer);
-            context.globalAlpha=.05+strength*.2;
-            context.fillStyle=strength>.5&&(column*7+row*11)%11===0?accent:ink;
+            const strength=reducedMotion.matches ? .35 : Math.pow(shimmerA*.65+shimmerB*.35,2.4);
+            context.globalAlpha=.055+strength*.18;
+            context.fillStyle=(column*7+row*11)%13===0?accent:ink;
             context.beginPath();
-            context.arc(x,y,.65+strength*.55,0,Math.PI*2);
+            context.arc(x,y,1,0,Math.PI*2);
             context.fill();
           }
         }
