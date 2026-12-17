@@ -175,7 +175,7 @@
             const shimmerA=.5+.5*Math.sin(x*.0062+y*.0085-elapsed*.0002);
             const shimmerB=.5+.5*Math.sin(x*.0031-y*.0047+elapsed*.0001);
             const strength=reducedMotion.matches ? .35 : Math.pow(shimmerA*.65+shimmerB*.35,2.4);
-            context.globalAlpha=.055+strength*.18;
+            context.globalAlpha=.1+strength*.18;
             context.fillStyle=(column*7+row*11)%13===0?accent:ink;
             context.beginPath();
             context.arc(x,y,1,0,Math.PI*2);
