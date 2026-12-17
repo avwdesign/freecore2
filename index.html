@@ -48,7 +48,7 @@
     h1 { margin:0; font-size:clamp(60px,7vw,92px); line-height:.92; letter-spacing:-.045em; font-weight:300; }
     h1 b { font-weight:600; }
     .hero-brand { display:flex; align-items:center; justify-content:flex-end; flex:none; }
-    .hero-brand svg { width:clamp(190px,20vw,260px); height:auto; }
+    .hero-brand svg { width:clamp(230px,21vw,290px); height:auto; }
     .slogan { margin:18px 0 0; color:var(--fg2); font-size:clamp(24px,2.8vw,31px); line-height:1.18; }
     .slogan b { color:var(--accent); }
     .intro { max-width:31em; margin:24px 0 0; color:var(--fg2); font-size:18px; }
@@ -65,6 +65,7 @@
     .dimension-x span { position:absolute; left:50%; top:-10px; transform:translateX(-50%); padding:0 8px; background:var(--bg); color:var(--fg3); font-size:11px; }
     .ring { opacity:0; transform-box:fill-box; transform-origin:50% 50%; animation:ring 3.2s ease-out infinite; }
     .logo-pulse { transform-box:fill-box; transform-origin:50% 50%; animation:logo-pulse 3.2s ease-out infinite; }
+    .brand svg, .hero-brand svg, .footer-brand svg { overflow:visible; }
     .modules { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:24px; }
     .module { position:relative; border:1px solid var(--line); background:var(--bg); }
     .module::before,.module::after { content:"";position:absolute;width:8px;height:8px;border:1px solid var(--fg2);background:var(--bg); }
@@ -90,7 +91,7 @@
     @keyframes logo-line-draw { from { stroke-dashoffset:48; } to { stroke-dashoffset:0; } }
     @keyframes logo-branch-draw { from { stroke-dashoffset:90; } to { stroke-dashoffset:0; } }
     @keyframes logo-node-pop { from { opacity:0; transform:scale(.25); } to { opacity:1; transform:scale(1); } }
-    .brand svg line, .hero-brand svg line, .footer-brand svg line {
+    .brand svg line:first-of-type, .hero-brand svg line:first-of-type, .footer-brand svg line:first-of-type {
       stroke-dasharray:48; stroke-dashoffset:48; animation:logo-line-draw .65s cubic-bezier(.6,0,.2,1) .1s both;
     }
     .brand svg path, .hero-brand svg path, .footer-brand svg path {
@@ -100,7 +101,7 @@
       transform-box:fill-box; transform-origin:center; animation:logo-node-pop .25s ease-out .35s both;
     }
     @media(max-width:980px){nav{order:3;width:100%;overflow-x:auto}.topbar{flex-wrap:wrap;padding-block:14px}.theme{margin-left:auto}.hero{grid-template-columns:1fr}.modules{grid-template-columns:1fr}.footer-top,.legal{flex-direction:column;align-items:flex-start}.footer-top{padding:26px 0}.legal{padding:22px 0}}
-    @media(max-width:640px){.title-row{align-items:center;gap:12px}h1{font-size:clamp(44px,12vw,58px)}.hero-brand svg{width:clamp(72px,23vw,110px)}.theme button{padding-inline:7px}.dimension-x{display:none}}
+    @media(max-width:640px){.title-row{align-items:center;gap:10px}h1{font-size:clamp(40px,11vw,52px)}.hero-brand svg{width:clamp(72px,23vw,100px)}.theme button{padding-inline:7px}.dimension-x{display:none}}
     @media(prefers-reduced-motion:reduce){.fc *{animation:none!important;transition:none!important}}
   </style>
 </head>
