@@ -40,7 +40,8 @@
     .theme button { height:34px; border:0; border-right:1px solid var(--line); background:transparent; color:var(--fg3); padding:0 9px; font:500 11px "IBM Plex Mono",monospace; cursor:pointer; }
     .theme button:last-child { border-right:0; }
     .theme button[aria-pressed="true"] { background:var(--fg1); color:var(--bg); }
-    .hero { display:grid; grid-template-columns:1fr; gap:44px; align-items:stretch; padding:clamp(40px,6vw,68px) 0; }
+    .hero { position:relative; isolation:isolate; display:grid; grid-template-columns:1fr; gap:44px; align-items:stretch; padding:clamp(40px,6vw,68px) 0; }
+    .hero > :not(.dot-field) { position:relative; z-index:1; }
     .hero-copy { display:flex; flex-direction:column; justify-content:center; min-width:0; }
     .current { display:flex; align-items:center; flex-wrap:wrap; gap:8px 12px; margin:0 0 24px; color:var(--fg2); font-size:14px; }
     .live { position:relative;display:inline-block;flex:none;width:7px;height:7px;border-radius:50%;background:var(--accent); }
@@ -49,7 +50,7 @@
     h1 { margin:0; font-size:clamp(60px,7vw,92px); line-height:.92; letter-spacing:-.045em; font-weight:300; }
     h1 b { font-weight:600; }
     .hero-brand { position:relative; isolation:isolate; display:flex; align-items:center; justify-content:flex-end; flex:none; }
-    .dot-field { position:absolute; inset:0; z-index:0; overflow:hidden; pointer-events:none; }
+    .dot-field { position:absolute; inset:0; z-index:-1; overflow:hidden; pointer-events:none; }
     .dot-field canvas { display:block; width:100%; height:100%; }
     .hero-brand svg { position:relative; z-index:1; width:clamp(320px,29vw,380px); height:auto; }
     .slogan { margin:18px 0 0; color:var(--fg2); font-size:clamp(24px,2.8vw,31px); line-height:1.18; }
@@ -119,12 +120,12 @@
     </div></header>
     <main class="shell">
       <section class="hero">
+        <div class="dot-field" aria-hidden="true"><canvas></canvas></div>
         <div class="hero-copy">
           <p class="current"><span class="live" aria-hidden="true"></span><b style="color:var(--fg1)">Current</b><a class="mono" href="https://freecore.org/changelog#h-15-2">15.2-RELEASE · 13 December 2026 →</a></p>
           <div class="title-row">
             <h1>Free<b>CORE</b></h1>
             <div class="hero-brand" aria-hidden="true">
-              <div class="dot-field"><canvas></canvas></div>
               <svg class="hm" viewBox="8 26 100 62" width="300" height="186" aria-hidden="true"><line class="rail" pathLength="1" x1="8" y1="36" x2="56" y2="36" stroke="var(--rail)" stroke-width="6"/><circle class="n1" cx="16" cy="36" r="6.5" fill="var(--rail)"/><circle class="n2" cx="56" cy="36" r="6.5" fill="var(--rail)"/><line class="ghost" x1="64" y1="36" x2="90" y2="36" stroke="var(--ghost)" stroke-width="6" stroke-dasharray="4 7"/><circle class="gnode" cx="98" cy="36" r="6" fill="none" stroke="var(--ghost)" stroke-width="3.5"/><path class="branch" pathLength="1" d="M56,36 L56,76 L86,76" fill="none" stroke="var(--branch)" stroke-width="6"/><circle class="ring" cx="94" cy="76" r="8.5" fill="none" stroke="var(--branch)" stroke-width="1"/><circle class="n3" cx="94" cy="76" r="8.5" fill="var(--branch)"/></svg>
             </div>
           </div>
@@ -158,41 +159,53 @@
       buttons.forEach(button=>button.addEventListener('click',()=>{const mode=button.dataset.mode;localStorage.setItem('freecore-blueprint-theme',mode);apply(mode)}));
       media.addEventListener?.('change',()=>{if((localStorage.getItem('freecore-blueprint-theme')||'auto')==='auto')apply('auto')});
       apply(saved);
-      const canvas=document.querySelector('.dot-field canvas');
+      const hero=document.querySelector('.hero');
+      const canvas=hero.querySelector('.dot-field canvas');
       const context=canvas.getContext('2d');
       const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+      const hover=window.matchMedia('(hover: hover)').matches;
       let width=0,height=0,startedAt=performance.now(),frameId=0,lastDraw=0;
-      function draw(now){
+      let pointerX=0,pointerY=0,targetX=0,targetY=0,inView=true;
+      function draw(time,px,py,scroll){
         if(!width||!height)return;
-        const elapsed=now-startedAt;
         const style=getComputedStyle(root);
         const ink=style.getPropertyValue('--ghost').trim();
         const accent=style.getPropertyValue('--accent').trim();
-        const spacing=width<420?22:26;
+        const mobile=width<761;
+        const spacing=width<600?22:26;
+        const offsetX=px*5;
+        const offsetY=py*3+scroll*.1;
         context.clearRect(0,0,width,height);
-        for(let y=spacing/2,row=0;y<height;y+=spacing,row++){
-          for(let x=spacing/2,column=0;x<width;x+=spacing,column++){
-            const shimmerA=.5+.5*Math.sin(x*.0062+y*.0085-elapsed*.0002);
-            const shimmerB=.5+.5*Math.sin(x*.0031-y*.0047+elapsed*.0001);
-            const strength=reducedMotion.matches ? .35 : Math.pow(shimmerA*.65+shimmerB*.35,2.4);
-            context.globalAlpha=.1+strength*.18;
-            context.fillStyle=(column*7+row*11)%13===0?accent:ink;
+        for(let y=spacing/2;y<height+spacing;y+=spacing){
+          for(let x=spacing/2;x<width+spacing;x+=spacing){
+            const shimmerA=.5+.5*Math.sin(x*.0062+y*.0085-time*.32);
+            const shimmerB=.5+.5*Math.sin(x*.0031-y*.0047+time*.19);
+            const intensity=Math.pow(shimmerA*.65+shimmerB*.35,3);
+            const opacity=intensity>.82
+              ?(.12+.4*(intensity-.82)/.18)*(mobile ? .75 : 1)
+              :(.06+.3*intensity)*(mobile ? .75 : 1);
+            context.globalAlpha=opacity;
+            context.fillStyle=intensity>.82?accent:ink;
             context.beginPath();
-            context.arc(x,y,1,0,Math.PI*2);
+            context.arc(x+offsetX,y+offsetY,(.8+1.6*intensity)/2,0,Math.PI*2);
             context.fill();
           }
         }
         context.globalAlpha=1;
       }
       function animate(now){
-        if(now-lastDraw>=33){draw(now);lastDraw=now}
-        if(!reducedMotion.matches)frameId=requestAnimationFrame(animate);
+        frameId=requestAnimationFrame(animate);
+        if(reducedMotion.matches||document.hidden||!inView||now-lastDraw<33)return;
+        lastDraw=now;
+        pointerX+=(targetX-pointerX)*.08;
+        pointerY+=(targetY-pointerY)*.08;
+        draw((now-startedAt)/1000,pointerX,pointerY,window.scrollY||0);
       }
       function startAnimation(){
         cancelAnimationFrame(frameId);
         startedAt=performance.now();lastDraw=0;
-        if(reducedMotion.matches)draw(startedAt);
-        else frameId=requestAnimationFrame(animate);
+        if(reducedMotion.matches){draw(14,0,0,0);return}
+        frameId=requestAnimationFrame(animate);
       }
       function resizeCanvas(){
         const bounds=canvas.getBoundingClientRect();
@@ -200,12 +213,19 @@
         width=bounds.width;height=bounds.height;
         canvas.width=Math.round(width*scale);canvas.height=Math.round(height*scale);
         context.setTransform(scale,0,0,scale,0,0);
-        draw(performance.now());
+        draw(reducedMotion.matches?14:(performance.now()-startedAt)/1000,pointerX,pointerY,reducedMotion.matches?0:(window.scrollY||0));
       }
-      new ResizeObserver(resizeCanvas).observe(canvas.parentElement);
-      window.addEventListener('resize',resizeCanvas,{passive:true});
+      function movePointer(event){
+        const bounds=hero.getBoundingClientRect();
+        targetX=(event.clientX-bounds.left)/bounds.width*2-1;
+        targetY=(event.clientY-bounds.top)/bounds.height*2-1;
+      }
+      function resetPointer(){targetX=0;targetY=0}
+      new ResizeObserver(resizeCanvas).observe(hero);
+      new IntersectionObserver(([entry])=>{inView=entry.isIntersecting}).observe(canvas);
+      if(hover){hero.addEventListener('pointermove',movePointer);hero.addEventListener('pointerleave',resetPointer)}
       reducedMotion.addEventListener('change',startAnimation);
-      new MutationObserver(()=>draw(performance.now())).observe(root,{attributes:true,attributeFilter:['data-effective']});
+      new MutationObserver(()=>draw(reducedMotion.matches?14:(performance.now()-startedAt)/1000,pointerX,pointerY,reducedMotion.matches?0:(window.scrollY||0))).observe(root,{attributes:true,attributeFilter:['data-effective']});
       resizeCanvas();startAnimation();
       let copies=1722,timeout;
       document.querySelector('[data-copy]').addEventListener('click',async event=>{
